@@ -1,7 +1,34 @@
+{{#if error}}
+  <p role="alert"><strong>{{error}}</strong></p>
+{{/if}}
+
 <form method="POST" action="/contacts/{{contact.id}}/edit">
-  <p><label>Nombre: <input name="name" value="{{contact.name}}" required></label></p>
-  <p><label>Teléfono: <input name="phone" value="{{contact.phone}}"></label></p>
-  <p><label>Email: <input name="email" type="email" value="{{contact.email}}"></label></p>
+  <fieldset>
+    <legend>Tipo</legend>
+    <label>
+      <input type="radio" name="contact_type" value="person" {{#if form.isPerson}}checked{{/if}}>
+      Persona
+    </label>
+    <label>
+      <input type="radio" name="contact_type" value="company" {{#if form.isCompany}}checked{{/if}}>
+      Empresa
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Persona</legend>
+    <p><label>Nombres: <input name="first_name" value="{{form.first_name}}"></label></p>
+    <p><label>Apellidos: <input name="last_name" value="{{form.last_name}}"></label></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Empresa</legend>
+    <p><label>Razón social: <input name="business_name" value="{{form.business_name}}"></label></p>
+  </fieldset>
+
+  <p><label>Identificación: <input name="identification_number" value="{{form.identification_number}}" required></label></p>
+  <p><label>Teléfono: <input name="phone" value="{{form.phone}}"></label></p>
+  <p><label>Email: <input name="email" type="email" value="{{form.email}}"></label></p>
   <p><button type="submit">Guardar</button></p>
 </form>
 

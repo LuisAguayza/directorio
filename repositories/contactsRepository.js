@@ -13,6 +13,10 @@ function createContactsRepository(db) {
     fuseIndex = new Fuse(contacts, {
       keys: [
         { name: 'name',  getFn: c => normalize(c.name) },
+        { name: 'identification_number', getFn: c => normalize(c.identification_number) },
+        { name: 'first_name', getFn: c => normalize(c.first_name) },
+        { name: 'last_name', getFn: c => normalize(c.last_name) },
+        { name: 'business_name', getFn: c => normalize(c.business_name) },
         { name: 'phone', getFn: c => normalize(c.phone) },
         { name: 'email', getFn: c => normalize(c.email) },
       ],
@@ -30,11 +34,29 @@ function createContactsRepository(db) {
       return db.prepare('SELECT * FROM contacts WHERE id = ?').get(id);
     },
 
-    createContact({ name, phone, email }) {
+    createContact({ contact_type, name, first_name, last_name, business_name, identification_number, phone, email }) {
       const result = db.prepare(`
-        INSERT INTO contacts (name, phone, email)
-        VALUES (?, ?, ?)
-      `).run(name, phone || null, email || null);
+        INSERT INTO contacts (
+          contact_type,
+          name,
+          first_name,
+          last_name,
+          business_name,
+          identification_number,
+          phone,
+          email
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        contact_type,
+        name,
+        first_name || null,
+        last_name || null,
+        business_name || null,
+        identification_number,
+        phone || null,
+        email || null,
+      );
 
       fuseIndex = null;
       return result.lastInsertRowid;
@@ -48,12 +70,29 @@ function createContactsRepository(db) {
       return fuse.search(normalizedQ).map(r => r.item);
     },
 
-    updateContact(id, { name, phone, email }) {
+    updateContact(id, { contact_type, name, first_name, last_name, business_name, identification_number, phone, email }) {
       const result = db.prepare(`
         UPDATE contacts
-        SET name = ?, phone = ?, email = ?
+        SET contact_type = ?,
+            name = ?,
+            first_name = ?,
+            last_name = ?,
+            business_name = ?,
+            identification_number = ?,
+            phone = ?,
+            email = ?
         WHERE id = ?
-      `).run(name, phone || null, email || null, id);
+      `).run(
+        contact_type,
+        name,
+        first_name || null,
+        last_name || null,
+        business_name || null,
+        identification_number,
+        phone || null,
+        email || null,
+        id,
+      );
 
       fuseIndex = null;
       return result;
